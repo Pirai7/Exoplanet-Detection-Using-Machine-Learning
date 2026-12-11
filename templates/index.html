@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kepler Exoplanet Classifier</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #090d16;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+      margin: 0;
+    }
+    .card {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      max-width: 560px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+    h1 { margin-top: 0; font-size: 1.5rem; color: #f8fafc; }
+    p.sub { color: #94a3b8; font-size: 0.9rem; margin-bottom: 20px; }
+    .presets { display: flex; gap: 10px; margin-bottom: 20px; }
+    .presets button {
+      flex: 1; padding: 8px 12px; border-radius: 6px; border: 1px solid #334155;
+      background: #1e293b; color: #cbd5e1; cursor: pointer; font-size: 0.85rem;
+    }
+    .presets button:hover { background: #334155; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label { display: block; font-size: 0.8rem; color: #94a3b8; margin-bottom: 4px; }
+    input {
+      width: 100%; box-sizing: border-box; padding: 10px; border-radius: 6px;
+      border: 1px solid #334155; background: #0f172a; color: #f8fafc;
+    }
+    button.submit {
+      width: 100%; margin-top: 20px; padding: 12px; border: none; border-radius: 8px;
+      background: #2563eb; color: white; font-weight: 600; font-size: 1rem; cursor: pointer;
+    }
+    button.submit:hover { background: #1d4ed8; }
+    .result {
+      margin-top: 22px; padding: 16px; border-radius: 8px; text-align: center;
+      background: #1e293b; border: 1px solid #38bdf8;
+    }
+    .result strong { font-size: 1.2rem; display: block; margin-bottom: 4px; color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>NASA Kepler Exoplanet Detector</h1>
+    <p class="sub">Enter transit & host star measurements to classify signals using a Random Forest model.</p>
+
+    <div class="presets">
+      <button type="button" onclick="fillPreset(289.9, 2.38, 492, 262, 1.11, 5518)">Load Real Exoplanet</button>
+      <button type="button" onclick="fillPreset(1.74, 48.5, 42100, 1980, 3620, 6150)">Load False Positive</button>
+    </div>
+
+    <form action="/predict" method="POST">
+      <div class="grid">
+        <div>
+          <label>Orbital Period (days)</label>
+          <input type="number" step="any" name="koi_period" id="koi_period" required />
+        </div>
+        <div>
+          <label>Planet Radius (Earth radii)</label>
+          <input type="number" step="any" name="koi_prad" id="koi_prad" required />
+        </div>
+        <div>
+          <label>Transit Depth (ppm)</label>
+          <input type="number" step="any" name="koi_depth" id="koi_depth" required />
+        </div>
+        <div>
+          <label>Equilibrium Temp (K)</label>
+          <input type="number" step="any" name="koi_teq" id="koi_teq" required />
+        </div>
+        <div>
+          <label>Insolation Flux (Earth flux)</label>
+          <input type="number" step="any" name="koi_insol" id="koi_insol" required />
+        </div>
+        <div>
+          <label>Host Star Temp (K)</label>
+          <input type="number" step="any" name="koi_steff" id="koi_steff" required />
+        </div>
+      </div>
+      <button type="submit" class="submit">Analyze Signal</button>
+    </form>
+
+    {% if prediction %}
+    <div class="result">
+      <strong>{{ prediction }}</strong>
+      <span>Exoplanet Probability: {{ confidence }}</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <script>
+    function fillPreset(period, prad, depth, teq, insol, steff) {
+      document.getElementById('koi_period').value = period;
+      document.getElementById('koi_prad').value = prad;
+      document.getElementById('koi_depth').value = depth;
+      document.getElementById('koi_teq').value = teq;
+      document.getElementById('koi_insol').value = insol;
+      document.getElementById('koi_steff').value = steff;
+    }
+  </script>
+</body>
+</html>
