@@ -4,7 +4,8 @@ from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
-# 1. Load the saved 6-feature Random Forest model once at startup
+# Load the saved 6-feature Random Forest model once at startup
+
 model = joblib.load("web_exoplanet_model.joblib")
 FEATURES = ['koi_period', 'koi_prad', 'koi_depth', 'koi_teq', 'koi_insol', 'koi_steff']
 
@@ -13,12 +14,15 @@ def home():
     return render_template("index.html")
 
 @app.route("/predict", methods=["POST"])
+
 def predict():
-    # 2. Read the 6 numbers from the HTML form in exact feature order
+    # Read the 6 numbers from the HTML form in exact feature order
+
     values = [float(request.form[col]) for col in FEATURES]
     input_df = pd.DataFrame([values], columns=FEATURES)
 
-    # 3. Generate class prediction and confidence probability
+    #  Generate class prediction and confidence probability
+    
     pred = model.predict(input_df)[0]
     prob = model.predict_proba(input_df)[0][1]
 
@@ -27,3 +31,4 @@ def predict():
 
 if __name__ == "__main__":
     app.run(debug=True)
+
